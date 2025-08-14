@@ -776,3 +776,22 @@ code.hljs {
   /* purposely ignored */
 
 }
+
+.model-selector {
+  padding: 1em;
+  border-bottom: 1px solid var(--color-sidebar-border, #ddd);
+}
+
+.model-selector label {
+  display: block;
+  margin-bottom: 0.5em;
+}
+
+.model-selector select {
+  width: 100%;
+  padding: 0.5em;
+  background-color: var(--color-bg2);
+  color: var(--color-text2);
+  border: 1px solid var(--color-sidebar-border, #ddd);
+  border-radius: 4px;
+}

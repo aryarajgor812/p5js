@@ -91,6 +91,7 @@ export class Playground extends LitElement {
   @state() messages: HTMLElement[] = [];
   @state() codeHasChanged = true;
   @state() codeNeedsReload = false;
+  @state() selectedModel = 'gemini-2.5-flash';
 
   private defaultCode = '';
   private readonly previewFrame: HTMLIFrameElement =
@@ -100,6 +101,7 @@ export class Playground extends LitElement {
 
   sendMessageHandler?: CallableFunction;
   resetHandler?: CallableFunction;
+  modelSelectionHandler?: (model: string) => void;
 
   constructor() {
     super();
@@ -342,9 +344,27 @@ export class Playground extends LitElement {
     this.isRunning = true;
   }
 
+  private handleModelChange(e: Event) {
+    const select = e.target as HTMLSelectElement;
+    this.selectedModel = select.value;
+    if (this.modelSelectionHandler) {
+      this.modelSelectionHandler(this.selectedModel);
+    }
+  }
+
   render() {
     return html`<div class="playground">
       <div class="sidebar">
+        <div class="model-selector">
+          <label for="model">Select AI Model:</label>
+          <select
+            id="model"
+            .value=${this.selectedModel}
+            @change=${this.handleModelChange}>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
+            <option value="moonshotai/kimi-k2:free">Kimi K2</option>
+          </select>
+        </div>
         <div class="selector">
           <button
             id="geminiTab"

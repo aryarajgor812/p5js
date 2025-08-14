@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
 */
 import {GoogleGenAI} from '@google/genai';
+import OpenAI from 'openai';
 import {ChatState, marked, Playground} from './playground';
 
 const SYSTEM_INSTRUCTIONS = `you're an extremely proficient creative coding agent, and can code effects, games, generative art.
@@ -60,6 +61,18 @@ const ai = new GoogleGenAI({
   apiVersion: 'v1alpha',
 });
 
+const openrouter = new OpenAI({
+  baseURL: 'https://openrouter.ai/api/v1',
+  apiKey: import.meta.env.VITE_OPENROUTER_API_KEY,
+  defaultHeaders: {
+    'HTTP-Referer': 'http://localhost:5173/',
+    'X-Title': 'p5.js Playground',
+  },
+  dangerouslyAllowBrowser: true,
+});
+
+let selectedModel = 'gemini-2.5-flash';
+
 function createAiChat() {
   return ai.chats.create({
     model: 'gemini-2.5-flash',
@@ -95,6 +108,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   const playground = new Playground();
   rootElement.appendChild(playground);
 
+  playground.modelSelectionHandler = (model: string) => {
+    selectedModel = model;
+    // Potentially reset chat history or AI session when model changes
+    if (selectedModel === 'gemini-2.5-flash') {
+      aiChat = createAiChat();
+    }
+  };
+
   playground.sendMessageHandler = async (
     input: string,
     role: string,
@@ -111,24 +132,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     );
 
     const {thinking, text} = playground.addMessage('assistant', '');
-    const message = [];
+    const messages: {role: string, content: string}[] = [];
 
     if (role.toUpperCase() === 'USER' && codeHasChanged) {
-      message.push({
+      messages.push({
         role: 'user',
-        text: 'I have updated the code: ```javascript\n' + code + '\n```',
+        content: 'I have updated the code: ```javascript\n' + code + '\n```',
       });
     }
 
     if (role.toUpperCase() === 'SYSTEM') {
-      message.push({
+      messages.push({
         role: 'user',
-        text: `Interpreter reported: ${input}. Is it possible to improve that?`,
+        content: `Interpreter reported: ${input}. Is it possible to improve that?`,
       });
     } else {
-      message.push({
-        role,
-        text: input,
+      messages.push({
+        role: 'user',
+        content: input,
       });
     }
 
@@ -140,35 +161,66 @@ document.addEventListener('DOMContentLoaded', async () => {
     let thought = '';
 
     try {
-      const res = await aiChat.sendMessageStream({message});
+      if (selectedModel === 'gemini-2.5-flash') {
+        const geminiMessages = messages.map((m) => ({
+          role: m.role,
+          text: m.content,
+        }));
 
-      for await (const chunk of res) {
-        for (const candidate of chunk.candidates ?? []) {
-          if (candidate.content && candidate.content.parts) {
-            for (const part of candidate.content.parts) {
-              if (part.thought) {
-                playground.setChatState(ChatState.THINKING);
-                thought += part.text;
-                thinking.innerHTML = await marked.parse(thought);
-                if (thinking.parentElement) {
-                  thinking.parentElement.classList.remove('hidden');
+        const res = await aiChat.sendMessageStream({message: geminiMessages});
+
+        for await (const chunk of res) {
+          for (const candidate of chunk.candidates ?? []) {
+            if (candidate.content && candidate.content.parts) {
+              for (const part of candidate.content.parts) {
+                if (part.thought) {
+                  playground.setChatState(ChatState.THINKING);
+                  thought += part.text;
+                  thinking.innerHTML = await marked.parse(thought);
+                  if (thinking.parentElement) {
+                    thinking.parentElement.classList.remove('hidden');
+                  }
+                } else if (part.text) {
+                  playground.setChatState(ChatState.CODING);
+                  newCode += part.text;
+                  const p5Code = getCode(newCode);
+
+                  // Remove the code block, it is available in the Code tab
+                  const explanation = newCode.replace(
+                    '```javascript' + p5Code + '```',
+                    '',
+                  );
+
+                  text.innerHTML = await marked.parse(explanation);
                 }
-              } else if (part.text) {
-                playground.setChatState(ChatState.CODING);
-                newCode += part.text;
-                const p5Code = getCode(newCode);
-
-                // Remove the code block, it is available in the Code tab
-                const explanation = newCode.replace(
-                  '```javascript' + p5Code + '```',
-                  '',
-                );
-
-                text.innerHTML = await marked.parse(explanation);
+                playground.scrollToTheEnd();
               }
-              playground.scrollToTheEnd();
             }
           }
+        }
+      } else {
+        // Handle OpenRouter models
+        const completion = await openrouter.chat.completions.create({
+          model: selectedModel,
+          messages: [{role: 'system', content: SYSTEM_INSTRUCTIONS}, ...messages],
+        });
+
+        if (completion.choices[0].message.content) {
+            newCode = completion.choices[0].message.content;
+            const p5Code = getCode(newCode);
+
+            const explanation = newCode.replace(
+                '```javascript' + p5Code + '```',
+                '',
+            );
+
+            text.innerHTML = await marked.parse(explanation);
+
+            if (p5Code.trim().length > 0) {
+                playground.setCode(p5Code);
+            } else {
+                playground.addMessage('SYSTEM', 'There is no new code update.');
+            }
         }
       }
     } catch (error: unknown) {
@@ -217,7 +269,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   playground.resetHandler = async () => {
-    aiChat = createAiChat();
+    if (selectedModel === 'gemini-2.5-flash') {
+      aiChat = createAiChat();
+    }
   };
 
   playground.setDefaultCode(EMPTY_CODE);

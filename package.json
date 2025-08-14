@@ -10,10 +10,11 @@
   },
   "dependencies": {
     "@google/genai": "latest",
+    "highlight.js": "^11.11.1",
     "lit": "latest",
     "marked": "latest",
-    "highlight.js": "^11.11.1",
-    "marked-highlight": "^2.2.1"
+    "marked-highlight": "^2.2.1",
+    "openai": "^5.12.2"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
