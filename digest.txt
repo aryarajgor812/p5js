@@ -1,0 +1,1728 @@
+Directory structure:
+└── p5js-playground/
+    ├── README.md
+    ├── index.css
+    ├── index.html
+    ├── index.tsx
+    ├── metadata.json
+    ├── package.json
+    ├── playground.tsx
+    ├── tsconfig.json
+    └── vite.config.ts
+
+================================================
+File: README.md
+================================================
+# Run and deploy your AI Studio app
+
+This contains everything you need to run your app locally.
+
+## Run Locally
+
+**Prerequisites:**  Node.js
+
+
+1. Install dependencies:
+   `npm install`
+2. Set the `API_KEY` in [.env.local](.env.local) to your Gemini API key
+3. Run the app:
+   `npm run dev`
+
+
+
+================================================
+File: index.css
+================================================
+@import url('https://fonts.googleapis.com/css2?family=Inconsolata:wght@200..900&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+  display: flex;
+  font-family: 'Google Sans Text', 'Google Sans';
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+
+  --color-bg: light-dark(#fff, #000);
+  --color-text: light-dark(#000, #fff);
+
+  --color-inv-bg: light-dark(#000, #fff);
+  --color-inv-text: light-dark(#fff, #000);
+  --color-inv-bg2: light-dark(#333, #aaa);
+  --color-inv-text2: light-dark(#ccc, #222);
+
+  --color-accent: light-dark(#000, #fff);
+  --color-accent2: light-dark(#444, #ccc);
+  --color-accent-disabled: light-dark(#aaa, #aaa);
+  --color-accent-text: light-dark(#fff, #000);
+  --color-sidebar-border: light-dark(#ddd, #333);
+
+  --color-bg2: light-dark(#f0f0f0, #333);
+  --color-text2: light-dark(#333, #f0f0f0);
+  --color-bg3: light-dark(#dadada, #4b4b4b);
+  --color-text3: light-dark(#333, #f0f0f0);
+
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: light-dark(rgba(170, 170, 170, 0.7), rgba(130, 130, 130, 0.7));
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+
+  --code-bg: #222;
+  --code-text: #ccc;
+
+  --code-editor-bg: var(--color-bg2);
+  --code-editor-text: var(--color-text2);
+
+  --color-error-bg: #ff3326;
+  --color-error-text: #000;
+}
+
+.playground {
+  border-top: 1px solid var(--color-sidebar-border);
+}
+
+
+textarea {
+  border: none;
+  overflow: auto;
+  outline: none;
+
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+
+  resize: none;
+}
+
+.hidden {
+  display: none!important;
+}
+
+#editor textarea {
+  font: monospace;
+}
+
+#root,
+.playground {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.playground {
+  display: flex;
+  flex-direction: row;
+  /* border: 1px solid green; */
+  flex: 1;
+  /* column-gap: 2px; */
+}
+
+.sidebar {
+  /* border: 1px solid orange; */
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 500px;
+  overflow: hidden;
+  border-right: 1px solid var(--color-sidebar-border, #ddd);
+}
+
+.selector {
+  display: flex;
+  flex-direction: row;
+  flex: 0;
+  padding: 0 1em;
+  border-bottom: 1px solid var(--color-sidebar-border, #ddd);
+}
+
+.selector button {
+  display: flex;
+  gap: 5px;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 14px 16px;
+  transition: 0.3s;
+  border-bottom: 4px solid transparent;
+  background: transparent;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: nowrap;
+  flex-direction: row;
+  color: var(--color-text);
+}
+
+.selector button:hover {
+  /* background: transparent; */
+  background-color: var(--color-bg2);
+  color: var(--color-text2);
+}
+
+.selected-tab, .selector button.active {
+  background: transparent;
+  /* background-color: #ccc; */
+  border-bottom: 4px solid var(--color-accent, #000) !important;
+}
+
+.tabcontent {
+  display: none;
+}
+
+.showtab {
+  display: flex!important;
+}
+
+.toolbar {
+  height: 80px;
+  /* border: 1px solid #f0f; */
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  border-top: 1px solid var(--color-sidebar-border, #ddd);
+}
+
+.toolbar button {
+  /* float: left; */
+  border: none;
+  outline: none;
+  cursor: pointer;
+  padding: 10px 5px 6px 5px;
+  transition: 0.3s;
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.toolbar button:hover {
+  background-color: transparent;
+  color: var(--color-accent2);
+}
+
+.toolbar button.disabled {
+  color: var(--color-accent-disabled);
+}
+
+#reloadCode {
+  margin-right: 25px;
+}
+
+#clear {
+  margin-left: 25px;
+}
+
+
+#chat {
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+textarea {
+  flex: 1;
+  min-height: 30px;
+  height: 100px;
+  width: 100%;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25em;
+  padding: 8px;
+  scroll-behavior: smooth;
+  padding-top: 1.5em;
+
+  * {
+  overflow-anchor: none;
+  }
+}
+
+#chatStatus {
+  background: var(--color-bg2, #f0f0f0);
+  padding: 0.5em;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  align-content: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  font-weight: bold;
+}
+
+#chatStatus svg {
+  margin-right: 10px;
+}
+
+@-webkit-keyframes rotating /* Safari and Chrome */ {
+  from {
+  -webkit-transform: rotate(0deg);
+  -o-transform: rotate(0deg);
+  transform: rotate(0deg);
+  }
+  to {
+  -webkit-transform: rotate(360deg);
+  -o-transform: rotate(360deg);
+  transform: rotate(360deg);
+  }
+}
+@keyframes rotating {
+  from {
+  -ms-transform: rotate(0deg);
+  -moz-transform: rotate(0deg);
+  -webkit-transform: rotate(0deg);
+  -o-transform: rotate(0deg);
+  transform: rotate(0deg);
+  }
+  to {
+  -ms-transform: rotate(360deg);
+  -moz-transform: rotate(360deg);
+  -webkit-transform: rotate(360deg);
+  -o-transform: rotate(360deg);
+  transform: rotate(360deg);
+  }
+}
+.rotating {
+  -webkit-animation: rotating 1s linear infinite;
+  -moz-animation: rotating 1s linear infinite;
+  -ms-animation: rotating 1s linear infinite;
+  -o-animation: rotating 1s linear infinite;
+  animation: rotating 1s linear infinite;
+}
+
+
+#inputArea {
+  display: flex;
+  padding: 15px;
+  border-top: 1px solid var(--color-sidebar-border);
+  height: 80px;
+}
+
+#messageInput {
+  flex-grow: 1;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  margin-right: 10px;
+  font-size: 1em;
+  background: var(--color-bg2);
+  color: var(--color-text2);
+}
+
+#messageInput:focus{
+  outline: 1px solid var(--color-accent, inherit);
+}
+
+#sendButton {
+  padding: 8px 6px 8px 10px;
+  height: 50px;
+  background-color: var(--color-accent, inherit);
+  color: var(--color-accent-text, inherit);
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  font-size: 1em;
+  transition: background-color 0.2s;
+  display: flex;
+  aspect-ratio: 1;
+  align-content: center;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent-text);
+}
+
+#sendButton:hover {
+  background-color: var(--color-accent2, #ddd);
+}
+
+#sendButton.disabled {
+  background-color: var(--color-accent-disabled, #ccc);
+  cursor: not-allowed;
+}
+
+
+#anchor {
+  overflow-anchor: auto;
+  padding-top: 45px;
+}
+
+
+#editor {
+  position: relative;
+  overflow: auto;
+  background-color: #1c1b1b;
+  /* border: 1px solid red; */
+  /* display: flex; */
+
+  /* border: 1px solid var(--color-sidebar-border, #ddd); */
+  flex-direction: column;
+  flex: 1;
+
+  header {
+    flex: 0;
+  }
+
+  .code-container {
+    width: max-content;
+    position: relative;
+  }
+
+  .code-syntax,
+  .code-editor {
+    flex: 1 1 100%;
+    white-space: pre;
+
+    font-family: monospace;
+    font-feature-settings: normal;
+    font-kerning: auto;
+    font-optical-sizing: auto;
+    font-palette: normal;
+    font-size: 14px;
+    font-size-adjust: none;
+    font-stretch: 100%;
+    font-style: normal;
+    font-synthesis-small-caps: auto;
+    font-synthesis-style: auto;
+    font-synthesis-weight: auto;
+    font-variant-alternates: normal;
+    font-variant-caps: normal;
+    font-variant-east-asian: normal;
+    font-variant-emoji: normal;
+    font-variant-ligatures: normal;
+    font-variant-numeric: normal;
+    font-variant-position: normal;
+    font-variation-settings: normal;
+    font-weight: 400;
+    -webkit-font-smoothing: auto;
+  }
+  .code-syntax {
+    pointer-events: none;
+  }
+  .code-editor {
+    background: transparent;
+    color: transparent;
+    caret-color: var(--code-text);
+
+    display: flex;
+
+    position: absolute;
+    top: 0;
+    left: 0;
+;
+    flex: 1;
+    overflow: hidden;
+    width: -webkit-fill-available;
+    height: -webkit-fill-available;
+  }
+}
+
+
+.turn {
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  padding: 10px 15px;
+  border-radius: 18px;
+  max-width: 85%;
+  word-wrap: break-word;
+
+  .thinking {
+    font-style: normal;
+    background: var(--color-bg3);
+    color: var(--color-text3);
+    border-radius: 10px;
+    padding: 0.75em;
+    margin-top: 6px;
+
+    p {
+      margin: 0.75rem 0;
+    }
+  }
+}
+
+
+.role-user {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+
+    details {
+      display: none;
+    }
+}
+
+.role-assistant {
+    background-color: var(--color-bg2);
+    color: var(--color-text2);
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+}
+
+.role-system-ask {
+  background-color: transparent;
+  color: var(--color-text2);
+  border: 1px solid var(--color-text2, #333);
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+
+  details {
+    display: none;
+  }
+}
+
+.role-error {
+  background-color: var(--color-error-bg);
+  color: var(--color-error-text);
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+
+  details {
+    display: none;
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+canvas {
+  width: 100% !important;
+  height: 100% !important;
+  /* aspect-ratio: 1 / 1; */
+  object-fit: contain;
+}
+
+
+/* Markdown */
+
+.turn > p {
+  font-size: 1rem;
+  margin-bottom: 1.3rem;
+}
+.turn > p:nth-last-child(1) {
+  margin-bottom: 0;
+}
+
+.turn {
+  line-height: 1.5;
+
+  li {
+    margin-left: 1rem;
+    margin-bottom: 0.5rem;
+  }
+  li:nth-last-child(1) {
+    margin-bottom: 0;
+  }
+
+  pre,
+  code {
+    background-color: var(--code-bg);
+    box-sizing: content-box;
+    color: var(--code-text);;
+    border-radius: 4px;
+    padding: 0 5px;
+    outline: 3px solid var(--code-bg);
+    outline-offset: -1px;
+    font-family: "Inconsolata", "Courier New", monospace;
+  }
+
+  pre {
+    overflow: auto;
+    border-radius: 10px;
+    padding: 15px;
+  }
+
+}
+
+#editor textarea {
+  background-color: var(--code-editor-bg);
+  color: var(--code-editor-text);
+  padding: 14px;
+
+  position: absolute;
+  top: 0;
+  left: 0;
+
+}
+
+.preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  display: flex;
+  flex: 1;
+}
+
+.button-label {
+  position: relative;
+}
+
+.button-tooltip {
+  position: relative;
+  top: -85px;
+  height: 0;
+  width: 0;
+  pointer-events: none;
+  cursor: default;
+  overflow: visible;
+  transition: 0.2s;
+  opacity: 0;
+
+  p {
+    background: var(--color-inv-bg);
+    color: var(--color-inv-text);
+    border-radius: 4px;
+    padding: 5px 8px;
+    font-size: 16px;
+    width: max-content;
+    transform: translate(calc(-50% + 20px), 0);
+    outline: 1px solid rgba(255, 255, 255, 0.5);
+  }
+}
+
+.show-tooltip {
+  opacity: 1.0;
+}
+
+.turn button {
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  box-shadow: none;
+  border: none;
+  border-radius: 16px;
+  padding: 8px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+
+.turn button:hover {
+  background-color: var(--color-accent2);
+}
+
+.turn button.disabled {
+  color: var(--color-accent-disabled);
+}
+
+#appMessages {
+  display: flex;
+  position: absolute;
+  bottom: 70px;
+  width: 100%;
+  flex-direction: column-reverse;
+  flex-wrap: nowrap;
+  align-content: center;
+  align-items: center;
+}
+
+
+@media only screen and (max-width : 900px) {
+  .selector {
+    display: none;
+  }
+
+  #editor {
+    display: none!important;
+  }
+  #chat {
+    display: flex!important;
+  }
+
+  .playground {
+    flex-direction: column-reverse;
+  }
+
+  .toolbar {
+    border-bottom: 1px solid var(--color-sidebar-border, #ddd);
+  }
+
+}
+
+
+/**
+ * Code Syntax Highlighting
+ *****************************************************************************/
+
+ pre code.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 1em
+}
+code.hljs {
+  padding: 3px 5px
+}
+/*!
+  Theme: StackOverflow Dark
+  Description: Dark theme as used on stackoverflow.com
+  Author: stackoverflow.com
+  Maintainer: @Hirse
+  Website: https://github.com/StackExchange/Stacks
+  License: MIT
+  Updated: 2021-05-15
+
+  Updated for @stackoverflow/stacks v0.64.0
+  Code Blocks: /blob/v0.64.0/lib/css/components/_stacks-code-blocks.less
+  Colors: /blob/v0.64.0/lib/css/exports/_stacks-constants-colors.less
+*/
+.hljs {
+  /* var(--highlight-color) */
+  color: #fff;
+  /* var(--highlight-bg) */
+  background: #1c1b1b
+}
+.hljs-subst {
+  /* var(--highlight-color) */
+  color: #fff
+}
+.hljs-comment {
+  /* var(--highlight-comment) */
+  color: #999
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-meta .hljs-keyword,
+.hljs-doctag,
+.hljs-section {
+  /* var(--highlight-keyword) */
+  color: #88aece
+}
+.hljs-attr {
+  /* var(--highlight-attribute); */
+  color: #88aece
+}
+.hljs-attribute {
+  /* var(--highlight-symbol) */
+  color: #c59bc1
+}
+.hljs-name,
+.hljs-type,
+.hljs-number,
+.hljs-selector-id,
+.hljs-quote,
+.hljs-template-tag {
+  /* var(--highlight-namespace) */
+  color: #f08d49
+}
+.hljs-selector-class {
+  /* var(--highlight-keyword) */
+  color: #88aece
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-symbol,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-link,
+.hljs-selector-attr {
+  /* var(--highlight-variable) */
+  color: #b5bd68
+}
+.hljs-meta,
+.hljs-selector-pseudo {
+  /* var(--highlight-keyword) */
+  color: #88aece
+}
+.hljs-built_in,
+.hljs-title,
+.hljs-literal {
+  /* var(--highlight-literal) */
+  color: #f08d49
+}
+.hljs-bullet,
+.hljs-code {
+  /* var(--highlight-punctuation) */
+  color: #ccc
+}
+.hljs-meta .hljs-string {
+  /* var(--highlight-variable) */
+  color: #b5bd68
+}
+.hljs-deletion {
+  /* var(--highlight-deletion) */
+  color: #de7176
+}
+.hljs-addition {
+  /* var(--highlight-addition) */
+  color: #76c490
+}
+.hljs-emphasis {
+  font-style: italic
+}
+.hljs-strong {
+  font-weight: bold
+}
+.hljs-formula,
+.hljs-operator,
+.hljs-params,
+.hljs-property,
+.hljs-punctuation,
+.hljs-tag {
+  /* purposely ignored */
+
+}
+
+
+
+================================================
+File: index.html
+================================================
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>P5js Playground</title>
+    <meta charset="utf-8" />
+    <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.sh/@google/genai",
+          "@google/genai/": "https://esm.sh/@google/genai/",
+          "lit": "https://esm.sh/lit",
+          "lit/": "https://esm.sh/lit/",
+          "marked": "https://esm.sh/marked",
+          "marked/": "https://esm.sh/marked/",
+          "highlight.js": "https://esm.sh/highlight.js@^11.11.1",
+          "marked-highlight": "https://esm.sh/marked-highlight@^2.2.1"
+        }
+      }
+      </script>
+      <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css?family=Google+Sans+Text">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+<link rel="stylesheet" href="index.css">
+<script src="index.tsx" type="module"></script>
+
+
+
+================================================
+File: index.tsx
+================================================
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+*/
+import {GoogleGenAI} from '@google/genai';
+import {ChatState, marked, Playground} from './playground';
+
+const SYSTEM_INSTRUCTIONS = `you're an extremely proficient creative coding agent, and can code effects, games, generative art.
+write javascript code assuming it's in a live p5js environment.
+return the code block.
+you can include a short paragraph explaining your reasoning and the result in human readable form.
+there can be no external dependencies: all functions must be in the returned code.
+make extra sure that all functions are either declared in the code or part of p5js.
+the user can modify the code, go along with the user's changes.`;
+
+const EMPTY_CODE = `function setup() {
+  // Setup code goes here.
+  createCanvas(windowWidth, windowHeight);
+}
+
+function draw() {
+  // Frame drawing code goes here.
+  background(175);
+}`;
+
+/* make a simple animation of the background color */
+const STARTUP_CODE = `function setup() {
+  createCanvas(windowWidth, windowHeight);
+  // Set color mode to HSB (Hue, Saturation, Brightness)
+  // Hue ranges from 0 to 360, Saturation and Brightness from 0 to 100
+  colorMode(HSB, 360, 100, 100);
+}
+
+function draw() {
+  // Calculate a hue value that changes over time
+  // Use frameCount, which increments each frame
+  // Multiply by a small number to slow down the color change
+  // Use the modulo operator (%) to wrap the hue value around 360
+  let hue = (frameCount * 0.5) % 360;
+
+  // Set the background color using the calculated hue
+  // Keep saturation and brightness high for vivid colors
+  background(hue, 90, 90);
+}
+
+// Optional: Resize the canvas if the browser window size changes
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+}`;
+
+const EXAMPLE_PROMPTS = [
+  'make an arcade game',
+  'make a bouncing yellow ball within a square, make sure to handle collision detection properly. make the square slowly rotate. make sure ball stays within the square',
+  'make a smoke simulation made of puffy trails of smoke over a green landscape',
+  'create a game where a space ship shoots asteroids flying around me in space',
+];
+
+const ai = new GoogleGenAI({
+  apiKey: globalThis.process.env.API_KEY,
+  apiVersion: 'v1alpha',
+});
+
+function createAiChat() {
+  return ai.chats.create({
+    model: 'gemini-2.0-flash',
+    config: {
+      systemInstruction: SYSTEM_INSTRUCTIONS,
+      thinkingConfig: {
+        includeThoughts: true,
+      },
+    },
+  });
+}
+
+let aiChat = createAiChat();
+
+function getCode(text: string) {
+  const startMark = '```javascript';
+  const codeStart = text.indexOf(startMark);
+  let codeEnd = text.lastIndexOf('```');
+
+  if (codeStart > -1) {
+    if (codeEnd < 0) {
+      // If no end marker is found, use the entire remaining text
+      return text.substring(codeStart + startMark.length);
+    }
+    return text.substring(codeStart + startMark.length, codeEnd);
+  }
+  return '';
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const rootElement = document.querySelector('#root')! as HTMLElement;
+
+  const playground = new Playground();
+  rootElement.appendChild(playground);
+
+  playground.sendMessageHandler = async (
+    input: string,
+    role: string,
+    code: string,
+    codeHasChanged: boolean,
+  ) => {
+    console.log(
+      'sendMessageHandler',
+      input,
+      role,
+      code,
+      'codeHasChanged:',
+      codeHasChanged,
+    );
+
+    const {thinking, text} = playground.addMessage('assistant', '');
+    const message = [];
+
+    if (role.toUpperCase() === 'USER' && codeHasChanged) {
+      message.push({
+        role: 'user',
+        text: 'I have updated the code: ```javascript\n' + code + '\n```',
+      });
+    }
+
+    if (role.toUpperCase() === 'SYSTEM') {
+      message.push({
+        role: 'user',
+        text: `Interpreter reported: ${input}. Is it possible to improve that?`,
+      });
+    } else {
+      message.push({
+        role,
+        text: input,
+      });
+    }
+
+    playground.setChatState(ChatState.GENERATING);
+
+    text.innerHTML = '...';
+
+    let newCode = '';
+    let thought = '';
+
+    try {
+      const res = await aiChat.sendMessageStream({message});
+
+      for await (const chunk of res) {
+        for (const candidate of chunk.candidates ?? []) {
+          if (candidate.content && candidate.content.parts) {
+            for (const part of candidate.content.parts) {
+              if (part.thought) {
+                playground.setChatState(ChatState.THINKING);
+                thought += part.text;
+                thinking.innerHTML = await marked.parse(thought);
+                if (thinking.parentElement) {
+                  thinking.parentElement.classList.remove('hidden');
+                }
+              } else if (part.text) {
+                playground.setChatState(ChatState.CODING);
+                newCode += part.text;
+                const p5Code = getCode(newCode);
+
+                // Remove the code block, it is available in the Code tab
+                const explanation = newCode.replace(
+                  '```javascript' + p5Code + '```',
+                  '',
+                );
+
+                text.innerHTML = await marked.parse(explanation);
+              }
+              playground.scrollToTheEnd();
+            }
+          }
+        }
+      }
+    } catch (error: unknown) {
+      // Handle GoogleGenAI.ClientError
+      console.error('GenAI SDK Error:', error);
+      let message = 'An error occurred';
+
+      if (error instanceof Error) {
+        message = error.message;
+        const splitPos = error.message.indexOf('{');
+        if (splitPos > -1) {
+          const msgJson = error.message.substring(splitPos);
+          try {
+            const sdkError = JSON.parse(msgJson);
+            if (sdkError.error) {
+              message = sdkError.error.message;
+              message = await marked.parse(message);
+            }
+          } catch (parseError) {
+            console.error('Unable to parse the error message:', parseError);
+          }
+        }
+      }
+
+      const {text} = playground.addMessage('error', '');
+      text.innerHTML = message;
+    }
+
+    // close thinking block
+    if (thinking.parentElement) {
+      thinking.parentElement.removeAttribute('open');
+    }
+
+    // If the answer was just code
+    if (text.innerHTML.trim().length === 0) {
+      text.innerHTML = 'Done';
+    }
+
+    const p5Code = getCode(newCode);
+    if (p5Code.trim().length > 0) {
+      playground.setCode(p5Code);
+    } else {
+      playground.addMessage('SYSTEM', 'There is no new code update.');
+    }
+    playground.setChatState(ChatState.IDLE);
+  };
+
+  playground.resetHandler = async () => {
+    aiChat = createAiChat();
+  };
+
+  playground.setDefaultCode(EMPTY_CODE);
+  playground.addMessage(
+    'USER',
+    'make a simple animation of the background color',
+  );
+  playground.addMessage('ASSISTANT', 'Here you go!');
+  playground.setCode(STARTUP_CODE);
+  playground.setInputField(
+    'Start from scratch and ' +
+      EXAMPLE_PROMPTS[Math.floor(Math.random() * EXAMPLE_PROMPTS.length)],
+  );
+});
+
+
+
+================================================
+File: metadata.json
+================================================
+{
+  "name": "p5js playground",
+  "description": "Your AI creative coding partner for p5.js. Chat to generate interactive art and games, then edit and preview live."
+}
+
+
+================================================
+File: package.json
+================================================
+{
+  "name": "p5js-playground",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@google/genai": "latest",
+    "lit": "latest",
+    "marked": "latest",
+    "highlight.js": "^11.11.1",
+    "marked-highlight": "^2.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.2.0"
+  }
+}
+
+
+
+================================================
+File: playground.tsx
+================================================
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+*/
+/* tslint:disable */
+import {html, LitElement} from 'lit';
+import {customElement, query, state} from 'lit/decorators.js';
+// tslint:disable-next-line:ban-malformed-import-paths
+import hljs from 'highlight.js';
+import {classMap} from 'lit/directives/class-map.js';
+import {Marked} from 'marked';
+import {markedHighlight} from 'marked-highlight';
+
+/** Markdown formatting function with syntax hilighting */
+export const marked = new Marked(
+  markedHighlight({
+    async: true,
+    emptyLangClass: 'hljs',
+    langPrefix: 'hljs language-',
+    highlight(code, lang, info) {
+      const language = hljs.getLanguage(lang) ? lang : 'plaintext';
+      return hljs.highlight(code, {language}).value;
+    },
+  }),
+);
+
+const ICON_BUSY = html`<svg
+  class="rotating"
+  xmlns="http://www.w3.org/2000/svg"
+  height="24px"
+  viewBox="0 -960 960 960"
+  width="24px"
+  fill="currentColor">
+  <path
+    d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-155.5t86-127Q252-817 325-848.5T480-880q17 0 28.5 11.5T520-840q0 17-11.5 28.5T480-800q-133 0-226.5 93.5T160-480q0 133 93.5 226.5T480-160q133 0 226.5-93.5T800-480q0-17 11.5-28.5T840-520q17 0 28.5 11.5T880-480q0 82-31.5 155t-86 127.5q-54.5 54.5-127 86T480-80Z" />
+</svg>`;
+const ICON_EDIT = html`<svg
+  xmlns="http://www.w3.org/2000/svg"
+  height="16px"
+  viewBox="0 -960 960 960"
+  width="16px"
+  fill="currentColor">
+  <path
+    d="M120-120v-170l528-527q12-11 26.5-17t30.5-6q16 0 31 6t26 18l55 56q12 11 17.5 26t5.5 30q0 16-5.5 30.5T817-647L290-120H120Zm584-528 56-56-56-56-56 56 56 56Z" />
+</svg>`;
+
+const p5jsCdnUrl =
+  'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.3/p5.min.js';
+
+/**
+ * Chat state enum to manage the current state of the chat interface.
+ */
+export enum ChatState {
+  IDLE,
+  GENERATING,
+  THINKING,
+  CODING,
+}
+
+/**
+ * Chat tab enum to manage the current selected tab in the chat interface.
+ */
+enum ChatTab {
+  GEMINI,
+  CODE,
+}
+
+/**
+ * Chat role enum to manage the current role of the message.
+ */
+export enum ChatRole {
+  USER,
+  ASSISTANT,
+  SYSTEM,
+}
+
+/**
+ * Playground component for p5js.
+ */
+@customElement('gdm-playground')
+export class Playground extends LitElement {
+  @query('#anchor') anchor;
+  @query('#reloadTooltip') reloadTooltip;
+  private readonly codeSyntax = document.createElement('div');
+
+  @state() chatState = ChatState.IDLE;
+  @state() isRunning = true;
+  @state() selectedChatTab = ChatTab.GEMINI;
+  @state() inputMessage = '';
+  @state() code = '';
+  @state() messages: HTMLElement[] = [];
+  @state() codeHasChanged = true;
+  @state() codeNeedsReload = false;
+
+  private defaultCode = '';
+  private readonly previewFrame: HTMLIFrameElement =
+    document.createElement('iframe');
+  private lastError = '';
+  private reportedError = false;
+
+  sendMessageHandler?: CallableFunction;
+  resetHandler?: CallableFunction;
+
+  constructor() {
+    super();
+    this.previewFrame.classList.add('preview-iframe');
+    this.previewFrame.setAttribute('allowTransparency', 'true');
+
+    this.codeSyntax.classList.add('code-syntax');
+
+    /* Receive message from the iframe in case any error occures. */
+    window.addEventListener(
+      'message',
+      (msg) => {
+        if (msg.data && typeof msg.data === 'string') {
+          try {
+            const message = JSON.parse(msg.data).message;
+            this.runtimeErrorHandler(message);
+          } catch (e) {
+            console.error(e);
+          }
+        }
+      },
+      false,
+    );
+  }
+
+  /** Disable shadow DOM */
+  createRenderRoot() {
+    return this;
+  }
+
+  setDefaultCode(code: string) {
+    this.defaultCode = code;
+  }
+
+  async setCode(code: string) {
+    this.code = code;
+    this.runCode(code);
+
+    this.codeSyntax.innerHTML = await marked.parse(
+      '```javascript\n' + code + '\n```',
+    );
+  }
+
+  setChatState(state: ChatState) {
+    this.chatState = state;
+  }
+
+  runCode(code: string) {
+    this.reportedError = false;
+    this.lastError = '';
+
+    const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="en">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>p5.js Sketch</title>
+                    <style>
+                        body { margin: 0; overflow: hidden; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #f8f9fa; }
+                        main { display: flex; justify-content: center; align-items: center; }
+                        .console { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(0, 0, 0, 0.7); padding: 1em; margin: 0; color: red; font-family: monospace;}
+                    </style>
+                    <script src="${p5jsCdnUrl}"></script>
+                    <script>
+                      window.addEventListener('message', (event) => {
+                          if (event.data === 'stop' && typeof noLoop === 'function') { noLoop(); console.log('Sketch stopped (noLoop)'); }
+                          else if (event.data === 'resume' && typeof loop === 'function') { loop(); console.log('Sketch resumed (loop)'); }
+                      }, false);
+                    </script>
+                </head>
+                <body>
+                    <script>
+                        // Basic error handling within the iframe
+                        try {
+                            ${code}
+                        } catch (error) {
+                            console.error("Error in sketch:", error);
+                            parent.postMessage(
+                              JSON.stringify({
+                                message: error.toString()
+                              })
+                            );
+                            document.body.innerHTML = '<pre class="console">Error: ' + error.message + '\\nCheck the browser console for details or ask Gemini to fix it.</pre>';
+                        }
+                    </script>
+                </body>
+                </html>
+            `;
+
+    this.previewFrame.setAttribute('srcdoc', htmlContent);
+    this.codeNeedsReload = false;
+  }
+
+  runtimeErrorHandler(errorMessage: string) {
+    this.reportedError = true;
+
+    if (this.lastError !== errorMessage) {
+      this.addMessage('system-ask', errorMessage);
+    }
+    this.lastError = errorMessage;
+  }
+
+  setInputField(message: string) {
+    this.inputMessage = message.trim();
+  }
+
+  addMessage(role: string, message: string) {
+    const div = document.createElement('div');
+    div.classList.add('turn');
+    div.classList.add(`role-${role.trim()}`);
+
+    const thinkingDetails = document.createElement('details');
+    thinkingDetails.classList.add('hidden');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Thinking...';
+    thinkingDetails.classList.add('thinking');
+    thinkingDetails.setAttribute('open', 'true');
+    const thinking = document.createElement('div');
+    thinkingDetails.append(thinking);
+    div.append(thinkingDetails);
+    const text = document.createElement('div');
+    text.className = 'text';
+    text.textContent = message;
+    div.append(text);
+
+    if (role === 'system-ask') {
+      const btn = document.createElement('button');
+      btn.textContent = 'Improve';
+      div.appendChild(btn);
+      btn.addEventListener('click', () => {
+        // remove button
+        div.removeChild(btn);
+
+        // call model
+        this.sendMessageAction(message, 'SYSTEM');
+      });
+    }
+
+    this.messages.push(div);
+    this.requestUpdate();
+
+    this.scrollToTheEnd();
+
+    return {thinking, text};
+  }
+
+  scrollToTheEnd() {
+    if (!this.anchor) return;
+    this.anchor.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    });
+  }
+
+  async sendMessageAction(message?: string, role?: string) {
+    if (this.chatState !== ChatState.IDLE) return;
+
+    this.chatState = ChatState.GENERATING;
+
+    let msg = '';
+    if (message) {
+      msg = message.trim();
+    } else {
+      // get message and empty the field
+      msg = this.inputMessage.trim();
+      this.inputMessage = '';
+    }
+
+    if (msg.length === 0) {
+      this.chatState = ChatState.IDLE;
+      return;
+    }
+
+    const msgRole = role ? role.toLowerCase() : 'user';
+
+    if (msgRole === 'user' && msg) {
+      this.addMessage(msgRole, msg);
+    }
+
+    if (this.sendMessageHandler) {
+      await this.sendMessageHandler(
+        msg,
+        msgRole,
+        this.code,
+        this.codeHasChanged,
+      );
+      this.codeHasChanged = false;
+    }
+
+    this.chatState = ChatState.IDLE;
+  }
+
+  private async playAction() {
+    if (this.isRunning) return;
+    if (this.codeHasChanged) {
+      this.runCode(this.code);
+    }
+    this.isRunning = true;
+    this.previewFrame.contentWindow.postMessage('resume', '*');
+  }
+
+  private async stopAction() {
+    if (!this.isRunning) return;
+    this.isRunning = false;
+    this.previewFrame.contentWindow.postMessage('stop', '*');
+  }
+
+  private async clearAction() {
+    this.setCode(this.defaultCode);
+    this.messages = [];
+    this.codeHasChanged = true;
+    if (this.resetHandler) {
+      this.resetHandler();
+    }
+  }
+
+  private async codeEditedAction(code: string) {
+    if (this.chatState !== ChatState.IDLE) return;
+
+    this.code = code;
+    this.codeHasChanged = true;
+    this.codeNeedsReload = true;
+
+    this.codeSyntax.innerHTML = await marked.parse(
+      '```javascript\n' + code + '\n```',
+    );
+  }
+
+  private async inputKeyDownAction(e: KeyboardEvent) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.sendMessageAction();
+    }
+  }
+
+  private async reloadCodeAction() {
+    this.runCode(this.code);
+    this.isRunning = true;
+  }
+
+  render() {
+    return html`<div class="playground">
+      <div class="sidebar">
+        <div class="selector">
+          <button
+            id="geminiTab"
+            class=${classMap({
+              'selected-tab': this.selectedChatTab === ChatTab.GEMINI,
+            })}
+            @click=${() => {
+              this.selectedChatTab = ChatTab.GEMINI;
+            }}>
+            Gemini
+          </button>
+          <button
+            id="codeTab"
+            class=${classMap({
+              'selected-tab': this.selectedChatTab === ChatTab.CODE,
+            })}
+            @click=${() => {
+              this.selectedChatTab = ChatTab.CODE;
+            }}>
+            Code ${this.codeHasChanged ? ICON_EDIT : html``}
+          </button>
+        </div>
+        <div
+          id="chat"
+          class=${classMap({
+            'tabcontent': true,
+            'showtab': this.selectedChatTab === ChatTab.GEMINI,
+          })}>
+          <div class="chat-messages">
+            ${this.messages}
+            <div id="anchor"></div>
+          </div>
+
+          <div class="footer">
+            <div
+              id="chatStatus"
+              class=${classMap({'hidden': this.chatState === ChatState.IDLE})}>
+              ${this.chatState === ChatState.GENERATING
+                ? html`${ICON_BUSY} Generating...`
+                : html``}
+              ${this.chatState === ChatState.THINKING
+                ? html`${ICON_BUSY} Thinking...`
+                : html``}
+              ${this.chatState === ChatState.CODING
+                ? html`${ICON_BUSY} Coding...`
+                : html``}
+            </div>
+            <div id="inputArea">
+              <input
+                type="text"
+                id="messageInput"
+                .value=${this.inputMessage}
+                @input=${(e: InputEvent) => {
+                  this.inputMessage = (e.target as HTMLInputElement).value;
+                }}
+                @keydown=${(e: KeyboardEvent) => {
+                  this.inputKeyDownAction(e);
+                }}
+                placeholder="Type your message..."
+                autocomplete="off" />
+              <button
+                id="sendButton"
+                class=${classMap({
+                  'disabled': this.chatState !== ChatState.IDLE,
+                })}
+                @click=${() => {
+                  this.sendMessageAction();
+                }}>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  height="30px"
+                  viewBox="0 -960 960 960"
+                  width="30px"
+                  fill="currentColor">
+                  <path d="M120-160v-240l320-80-320-80v-240l760 320-760 320Z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div
+          id="editor"
+          class=${classMap({
+            'tabcontent': true,
+            'showtab': this.selectedChatTab === ChatTab.CODE,
+          })}>
+          <div class="code-container">
+            ${this.codeSyntax}
+            <textarea
+              class="code-editor"
+              contenteditable=""
+              .value=${this.code}
+              .readonly=${this.chatState !== ChatState.IDLE}
+              @keyup=${(e: KeyboardEvent) => {
+                const val = (e.target as HTMLTextAreaElement).value;
+                if (this.code !== val) {
+                  this.codeEditedAction(val);
+                  this.requestUpdate();
+                }
+              }}
+              @change=${(e: InputEvent) => {
+                this.codeEditedAction((e.target as HTMLTextAreaElement).value);
+              }}></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="main-container">
+        ${this.previewFrame}
+        <div class="toolbar">
+          <button
+            id="reloadCode"
+            @click=${() => {
+              this.reloadCodeAction();
+            }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="30px"
+              viewBox="0 -960 960 960"
+              width="30px"
+              fill="currentColor">
+              <path
+                d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z" />
+            </svg>
+            <div class="button-label">
+              <p>Reload</p>
+              <div
+                id="reloadTooltip"
+                class="button-tooltip ${classMap({
+                  'show-tooltip': this.codeNeedsReload,
+                })}">
+                <p>Reload code changes</p>
+              </div>
+            </div>
+          </button>
+          <button
+            id="runCode"
+            class=${classMap({'disabled': this.isRunning})}
+            @click=${() => {
+              this.playAction();
+            }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="55px"
+              viewBox="0 -960 960 960"
+              width="55px"
+              fill="currentColor">
+              <path
+                d="m380-300 280-180-280-180v360ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
+            </svg>
+          </button>
+          <button
+            id="stop"
+            class=${classMap({'disabled': !this.isRunning})}
+            @click=${() => {
+              this.stopAction();
+            }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="55px"
+              viewBox="0 -960 960 960"
+              width="55px"
+              fill="currentColor">
+              <path
+                d="M320-320h320v-320H320v320ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z" />
+            </svg>
+          </button>
+          <button
+            id="clear"
+            @click=${() => {
+              this.clearAction();
+            }}>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              height="30px"
+              viewBox="0 -960 960 960"
+              width="30px"
+              fill="currentColor">
+              <path
+                d="m376-300 104-104 104 104 56-56-104-104 104-104-56-56-104 104-104-104-56 56 104 104-104 104 56 56Zm-96 180q-33 0-56.5-23.5T200-200v-520h-40v-80h200v-40h240v40h200v80h-40v520q0 33-23.5 56.5T680-120H280Z" />
+            </svg>
+            <div class="button-label">
+              <p>Reset</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }
+}
+
+
+
+================================================
+File: tsconfig.json
+================================================
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "skipLibCheck": true,
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "allowJs": true,
+    "jsx": "react-jsx",
+
+    /* Linting */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true,
+
+    "paths": {
+      "@/*" :  ["./*"]
+    }
+  }
+}
+
+
+
+================================================
+File: vite.config.ts
+================================================
+import path from 'path';
+import { defineConfig, loadEnv } from 'vite';
+
+export default defineConfig(({ mode }) => {
+    const env = loadEnv(mode, '.', '');
+    return {
+      define: {
+        'process.env.API_KEY': JSON.stringify(env.API_KEY)
+      },
+      resolve: {
+        alias: {
+          '@': path.resolve(__dirname, '.'),
+        }
+      }
+    };
+});
+
+
